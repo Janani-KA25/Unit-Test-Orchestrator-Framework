@@ -1,5 +1,7 @@
 ---
-trigger: manual
+name: ut-analyze
+description: Analyze a Java repository and establish its test baseline.
+triggers: ["user"]
 ---
 
 # Phase 1: Repository Analysis and Baseline (`ut-analyze`)

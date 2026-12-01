@@ -1,5 +1,7 @@
 ---
-trigger: user
+name: unit-test-agent
+description: Orchestrate safe Java unit-test generation one production class at a time.
+triggers: ["user"]
 argument-hint: "[ClassName | resume]"
 permissions:
   deny:
@@ -18,7 +20,6 @@ permissions:
     - Exec(mvn install)
   ask:
     - Exec(java .*/UtGuard.java approve)
-    - Write(unit-test-agent/config.json)
   allow:
     - Write(src/test/java/**)
     - Write(unit-test-java/**)
@@ -27,15 +28,31 @@ permissions:
 
 # Unit-Test Orchestrator Supervisor Skill
 
-**Entry point.** User commands:
-- `/unit-test-agent` – new run, ask which class after analysis
-- `/unit-test-agent <ClassName>` – new run, use this class after analysis
-- `/unit-test-agent resume` – continue from `state.json`
-- `/ut-status` – read-only status (this opens a different skill)
+**Entry point.** Invoke this skill with:
+- `/unit-test-agent` in the Devin command menu
+- `/unit-test-agent <ClassName>` in the Devin command menu
+- `/unit-test-agent resume` in the Devin command menu
+- `@skills:unit-test-agent` – new run, ask which class after analysis
+- `@skills:unit-test-agent <ClassName>` – new run, use this class after analysis
+- `@skills:unit-test-agent resume` – continue from `state.json`
+- `@skills:ut-status` – read-only status
 
 **Responsible:** This skill orchestrates all phases and decision points.
 
 **Core rule:** One AI agent (you), one class per round, explicit stops for user input.
+
+**Command handling:** Treat the command itself as the user's request. Never reply
+with a command menu asking which option to choose. Interpret arguments exactly as
+follows:
+
+- Bare `/unit-test-agent`: start a new run, perform preflight, and analyze the
+  repository before asking the user to select a class.
+- `/unit-test-agent <ClassName>`: start a new run and use the named class after
+  analysis.
+- `/unit-test-agent resume`: resume the existing run from `state.json`.
+- `/ut-status`: show status without changing the run.
+
+If the bare command is received, continue directly to **Before You Start**.
 
 ---
 
@@ -52,6 +69,13 @@ If no Java source file is found, stop immediately and tell the user:
 
 Do not create state, plans, reports, or test files for a non-Java repository.
 
+If the workspace contains nested projects, identify the project root before
+running build or coverage commands. For Maven, use the nearest directory
+containing `pom.xml`. For Gradle, use the nearest directory containing
+`settings.gradle`, `settings.gradle.kts`, or `build.gradle`. Run source scans,
+tests, and guard commands from that project root. Keep `unit-test-agent/`
+state in the workspace root unless the user asks for a different location.
+
 ---
 
 ## Before You Start (Phase 0: Setup)
@@ -62,7 +86,7 @@ You must read these **in full** before any action:
 
 1. `.devin/rules/ut-guardrails.md` – Mandatory safety limits. If any rule is violated, stop and log `ERROR`.
 2. `.devin/rules/ut-test-conventions.md` – Testing stack and naming conventions.
-3. `unit-test-agent/config.json` – Targets (default line 80%, branch 75%), limits (max 3 fix attempts, max 40 cases per plan), and per-class overrides.
+3. `.devin/templates/config.json` – Targets (default line 80%, branch 75%), limits (max 3 fix attempts, max 40 cases per plan), and per-class overrides.
 4. If `unit-test-agent/state.json` exists, read it to decide new run vs. resume.
 
 **Step 2. Decide: new run or resume?**
@@ -80,7 +104,8 @@ mkdir -p $RUN_DIR
 
 **Step 4. Take a snapshot.**
 
-The guard will snapshot `pom.xml` and all files under `src/` to detect tampering.
+The guard will snapshot the build descriptor and source files under the
+identified project root to detect tampering.
 
 ```bash
 java .devin/skills/ut-guard/UtGuard.java snapshot --run $RUN_DIR
@@ -201,7 +226,7 @@ That skill will instruct you to:
    - Test cases table (ID, type, given, when, then, expected value source).
    - Collaborators (real or mock).
    - Testability notes.
-4. If needed, reference domain-specific testing patterns (Beam, Spring, etc.) from your project documentation.
+4. If needed, reference domain-specific testing patterns from the target project's documentation.
 
 **Stop points in this phase:**
 

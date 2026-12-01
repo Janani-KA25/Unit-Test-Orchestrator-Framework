@@ -1,5 +1,7 @@
 ---
-trigger: manual
+name: test-failure-triage
+description: Classify and resolve Java unit-test failures safely.
+triggers: ["user"]
 ---
 
 # Phase 5: Test Failure Triage (`test-failure-triage`)

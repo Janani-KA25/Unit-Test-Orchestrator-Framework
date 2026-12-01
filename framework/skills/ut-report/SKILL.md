@@ -1,5 +1,7 @@
 ---
-trigger: manual
+name: ut-report
+description: Measure test coverage and report the outcome for a Java class.
+triggers: ["user"]
 ---
 
 # Phase 6: Coverage Reporting (`ut-report`)

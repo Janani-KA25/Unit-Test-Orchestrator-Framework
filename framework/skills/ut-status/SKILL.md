@@ -1,5 +1,7 @@
 ---
-trigger: manual
+name: ut-status
+description: Show the current unit-test-agent workflow status without modifying files.
+triggers: ["user"]
 reference: true
 ---
 

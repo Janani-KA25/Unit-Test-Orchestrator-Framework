@@ -1,5 +1,7 @@
 ---
-trigger: manual
+name: ut-generate
+description: Generate Java unit tests from an approved test plan.
+triggers: ["user"]
 ---
 
 # Phase 3: Test Code Generation (`ut-generate`)

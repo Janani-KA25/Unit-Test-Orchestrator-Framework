@@ -1,5 +1,7 @@
 ---
-trigger: manual
+name: ut-verify
+description: Compile, run, and validate generated Java unit tests.
+triggers: ["user"]
 ---
 
 # Phase 4: Test Verification (`ut-verify`)

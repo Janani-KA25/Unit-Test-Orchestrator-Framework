@@ -1,30 +1,30 @@
 # SonarQube Quality Gates Integration
 
-**Organization Standard:** Org SonarQube Instance  
-**Quality Profile:** Sonar way (Java)  
+**Organization Standard:** DaVita SonarQube Unit Test Guardrails  
+**Quality Profile:** DaVita active Java test rules  
 **Coverage Gate:** ≥80% line, ≥75% branch (org baseline)
 
 ---
 
 ## Overview
 
-This orchestrator framework is built to generate unit tests that **automatically comply** with your organization's SonarQube quality gates and the **Sonar way (Java)** profile.
+This orchestrator framework uses the active DaVita unit-test rules as generation
+and review guardrails. A SonarQube scan remains the authoritative compliance
+check; `UtGuard` provides local preflight checks and does not replace SonarQube.
 
 All generated tests are validated by the **UtGuard** utility to ensure they pass org quality rules **before** approval.
 
 ---
 
-## Mandatory SonarQube Rules (Enforced by Framework)
+## Active DaVita SonarQube Unit-Test Rules
 
 | Rule ID | Rule Name | What It Requires | Framework Action |
 |---------|-----------|------------------|------------------|
-| **java:S2699** | Mandatory Assertions | Every `@Test` has ≥1 assertion | ✓ UtGuard validates all tests have assertions |
-| **java:S5785** | Appropriate Assertion Usage | Use fluent assertions (AssertJ) over generic boolean | ✓ Code generation templates prefer AssertJ |
-| **java:S3577** | Test Class & Method Naming | Tests follow `*Test.java` class and `method_condition_result` naming | ✓ Naming conventions enforced, guard checks |
-| **java:S5778** | Exception Testing | Use `assertThrows()` not try-catch blocks | ✓ Code generation templates use `assertThrows()` |
-| **java:S6073** | No PowerMock or Static Mocking | Never use `mockStatic()`, `mockConstruction()` | ✓ Banned imports list; guard check detects |
-| **java:S6068** | Mocking Best Practices | Mock interfaces; avoid @Spy on production classes | ✓ Code examples show proper Mockito patterns |
-| **java:S2068** | No Hardcoded Secrets | Never include real credentials, API keys, PHI/PII | ✓ Guard regex scan for credential patterns |
+| **28 active rules** | See `ut-test-conventions.md` | The complete extracted DaVita rule set is applied to generated tests | Required during generation and SonarQube review |
+
+The complete extracted rule list, including rule keys, names, and severities,
+is maintained in `ut-test-conventions.md` and reproduced in
+`scripts/sonar-test-guardrails.md`.
 
 ---
 
@@ -68,14 +68,16 @@ Edit `templates/config.json`:
 java UtGuard check --run $RUN_DIR --plan unit-test-agent/plans/ClassName.plan.md
 ```
 
-**Checks performed:**
+**Checks performed locally:**
 - ✓ Plan hash unchanged (approved, not edited)
 - ✓ All test case IDs present in generated test file
-- ✓ No banned imports (PowerMock, Testcontainers, Spring injection)
-- ✓ No hardcoded secrets (regex scan for credential patterns)
 - ✓ Every `@Test` method has an assertion
 - ✓ Every `@Disabled` test has `Suspected bug:` reason
-- ✓ Correct naming convention (`*Test.java`, `method_condition_result`)
+- ✓ Correct naming convention (`*Test.java`, `method_condition_result`) where
+  required by the active project profile
+
+The complete SonarQube rule evaluation, including `java:S5958` and the exact
+active profile configuration, must be performed by the organization's scanner.
 
 **Exit codes:**
 - `0` – All checks passed ✓
@@ -106,8 +108,8 @@ java UtGuard coverage --class com.example.ClassName
 | Issue | Root Cause | Resolution | SonarQube Rule |
 |-------|-----------|-----------|----------------|
 | "FAIL: All tests assert" | Test method has no assertion | Add at least one assertion (e.g., `assertThat(result).isNotNull()`) | java:S2699 |
-| "FAIL: Credentials detected in test" | Hardcoded API key or password | Replace with synthetic test data, e.g., `"test-key"` or `"mock-password"` | java:S2068 |
-| "FAIL: Banned import detected" | PowerMock or Testcontainers imported | Remove banned import; use Mockito instead | java:S6073 |
+| "FAIL: Credentials detected in test" | Hardcoded API key or password | Replace with synthetic test data, e.g., `"test-key"` or `"mock-password"` | Framework security guardrail |
+| "FAIL: Banned import detected" | PowerMock or Testcontainers imported | Remove banned import; use Mockito instead | Framework mocking guardrail |
 | "FAIL: Missing @Disabled reason" | `@Disabled` without `Suspected bug:` prefix | Add reason starting with `"Suspected bug: ..."` to `@Disabled` | Framework rule |
 | "Coverage below 80%" | Not enough test cases or branches covered | Add more test cases (TC-X, EC-X, ES-X) or simplify code | Guardrail 7 |
 | "Branch coverage low" | Conditional branches not tested | Add test cases for each if/else, switch case, loop condition | Guardrail 7 |
@@ -119,8 +121,8 @@ java UtGuard coverage --class com.example.ClassName
 ### Export Org Quality Profile
 If you want to review the full active quality profile:
 
-1. Log into your org SonarQube instance
-2. Navigate to **Quality Profiles** → **Java** → **Sonar way** (or search by org)
+1. Log into the DaVita SonarQube instance
+2. Navigate to the active Java quality profile
 3. Click **Export** (top-right menu)
 4. Save as JSON/XML
 5. Share with the agent if any project-specific rules exist
@@ -135,7 +137,7 @@ mvn clean test sonar:sonar \
 ```
 
 The orchestrator framework guarantees pre-scan compliance via UtGuard, so you should see:
-- ✅ Zero violations for java:S2699, S5785, S5778, S6073, S2068, S3577
+- ✅ Zero violations for java:S2699, S5785, S5958, S5778, and S3577
 - ✅ Coverage meets targets (or is below-target but justified)
 
 ---
@@ -143,7 +145,7 @@ The orchestrator framework guarantees pre-scan compliance via UtGuard, so you sh
 ## Customization for Your Org
 
 ### If You Have Additional Rules
-If your org SonarQube instance has **extra custom rules** beyond Sonar way (Java):
+If your org SonarQube instance has **extra custom rules** beyond the active DaVita Java profile:
 
 1. Document them in `rules/ut-test-conventions.md` under a new section: "Org Custom Rules"
 2. Update the validation checks in `UtGuard.java` `check` command (regex patterns for new rules)

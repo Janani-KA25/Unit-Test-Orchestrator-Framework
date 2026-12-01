@@ -9,8 +9,26 @@ resumable state.
 
 From this repository, copy the workflow into a Java repository:
 
+Use the cross-platform Python installer:
+
 ```bash
-bash scripts/install-devin-workflow.sh /path/to/your-java-repository
+python scripts/install-devin-workflow.py /path/to/your-java-repository
+```
+
+Run that command from the `unit-test-orchestrator` repository. From another
+directory, use the installer's full path:
+
+Windows `cmd.exe`:
+
+```cmd
+python "C:\path\to\unit-test-orchestrator\scripts\install-devin-workflow.py" "C:\path\to\your-java-repository"
+```
+
+PowerShell:
+
+```powershell
+python "C:\path\to\unit-test-orchestrator\scripts\install-devin-workflow.py" `
+    "C:\path\to\your-java-repository"
 ```
 
 The installer creates or updates:
@@ -26,10 +44,16 @@ state.
 
 ```text
 /unit-test-agent                  Start a run and choose a class
-/unit-test-agent ClassName        Start with a specific class
-/unit-test-agent resume           Resume the latest run
-/ut-status                        Show current workflow status
+/unit-test-agent ClassName         Start with a specific class
+/unit-test-agent resume            Resume the latest run
+/ut-status                         Show current workflow status
 ```
+
+Devin automatically discovers skills stored in `.devin/skills/` or
+`.agents/skills/`. The command name comes from the `name` field in each
+`SKILL.md`. Repository skills are available in that workspace; Personal Skills
+are available across your Devin workspaces. You can also invoke a skill
+directly with `@skills:unit-test-agent`.
 
 The workflow pauses for approval at three points:
 
@@ -55,6 +79,20 @@ The agent:
 - classifies failures and retries test fixes up to the configured limit;
 - measures coverage when available and records the result.
 
+## Detailed Documentation
+
+See [docs/ORCHESTRATION_WORKFLOW.md](docs/ORCHESTRATION_WORKFLOW.md) for the
+complete implementation-oriented reference. It documents the end-to-end
+phases, Devin skills, guard commands, configuration and templates, artifact
+flow, approval gates, Mermaid diagrams, failure recovery, and known boundaries
+between documented instructions and currently executable behavior.
+
+The planning set for a future automated Devin-Maven integration is under
+`docs/devin-maven-integration/`. It includes the implementation roadmap, target
+architecture, execution scenarios, feasibility analysis, security design, gap
+analysis, and open organizational questions. These documents are analysis only;
+they do not add a Maven plugin or change the current orchestration.
+
 ## Customize
 
 Edit the copied files in the target repository:
@@ -66,24 +104,25 @@ Edit the copied files in the target repository:
 | `.devin/templates/config.json` | Coverage targets, retries, and class overrides |
 | `.devin/templates/*.md` | Report and plan formats |
 | `.devin/skills/*/SKILL.md` | Phase-specific agent instructions |
-| `.devin/supervisor/SKILL.md` | Main orchestration behavior |
+| `.devin/skills/unit-test-agent/SKILL.md` | Main orchestration behavior |
 
 ## Repository Layout
 
 ```text
 unit-test-orchestrator/
 ├── README.md
+├── docs/                      Detailed orchestration documentation
+│   └── ORCHESTRATION_WORKFLOW.md
 ├── framework/                 Runtime files copied into `.devin/`
 │   ├── rules/
 │   ├── skills/
-│   ├── supervisor/
 │   └── templates/
 └── scripts/
-    └── install-devin-workflow.sh
+    ├── install-devin-workflow.py  Cross-platform installer
 ```
 
 The `framework/` directory is the distributable workflow. The `scripts/`
-directory contains the convenience installer.
+directory contains the cross-platform installer.
 
 ## File Naming
 

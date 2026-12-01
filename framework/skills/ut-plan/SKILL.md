@@ -1,5 +1,7 @@
 ---
-trigger: manual
+name: ut-plan
+description: Create an approval-ready unit-test plan for one Java class.
+triggers: ["user"]
 ---
 
 # Phase 2: Test Planning (`ut-plan`)

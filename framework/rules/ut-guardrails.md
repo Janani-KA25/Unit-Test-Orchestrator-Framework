@@ -2,7 +2,7 @@
 
 These rules are **non-negotiable**. If any guardrail is broken, the supervisor must stop, log `ERROR`, and ask the user before continuing.
 
-**Organization Quality Standard:** All generated tests must comply with org SonarQube instance **Sonar way (Java)** profile + org baseline quality gates (80% line, 75% branch coverage).
+**Organization Quality Standard:** All generated tests must comply with the active DaVita SonarQube unit-test rules and org baseline quality gates (80% line, 75% branch coverage).
 
 ---
 
@@ -24,7 +24,7 @@ These rules are **non-negotiable**. If any guardrail is broken, the supervisor m
 - Coverage numbers only from guard output (never from AI eyeballing).
 - Failure classification recorded (TEST_BUG, PLAN_ERROR, etc.).
 - All decisions logged to `audit.log` by the guard.
-- **Quality Gate Compliance:** All tests must pass SonarQube scan before final approval (UtGuard check validates org rules).
+- **Quality Gate Compliance:** All tests must pass the organization's SonarQube scan before final approval. `UtGuard` performs local guard checks but does not replace the SonarQube scanner.
 
 **Why:** Creates an auditable trail. If something goes wrong, we can replay what happened. Quality gates ensure production readiness.
 
@@ -43,6 +43,11 @@ If a test fails and the **spec says the current expectation is correct**, do **n
 - Let the team decide if code or spec is wrong
 
 **SonarQube Compliance (java:S2699):** Every test must have a **meaningful assertion**. Never weaken to `isNotNull()` just to pass.
+
+**DaVita SonarQube Rules:** Generated tests must comply with all 28 active
+DaVita rules listed in `.devin/rules/ut-test-conventions.md`. That list is the
+agent-facing source of truth for assertion, exception, JUnit, AssertJ, and test
+structure requirements.
 
 **Why:** Protects against false negatives. We don't want tests that look good but accept wrong behavior.
 
@@ -74,7 +79,10 @@ Never use real production data, patient IDs, credentials, or infrastructure secr
 - Use fake UUIDs, email addresses, phone numbers.
 - Never hardcode credentials, API keys, or secrets (even commented out).
 
-**SonarQube Compliance (java:S2068):** UtGuard scans all test code for credential patterns (`password=`, `api_key:`, `secret:`). Tests with hardcoded secrets will **fail guard check**.
+**Framework Security Guardrail:** UtGuard scans all test code for credential
+patterns (`password=`, `api_key:`, `secret:`). Tests with hardcoded secrets will
+**fail guard check**. This is an additional framework check, separate from the
+active DaVita SonarQube rule set.
 
 **Why:** Prevents accidental data leakage. Tests should be runnable in any environment.
 
@@ -112,11 +120,10 @@ You may create new test files **only** if they are:
 3. Contain exactly the test methods listed in the plan (or `@Disabled` with reason if skipped).
 4. **Pass all SonarQube quality checks** (UtGuard check command validates):
    - Every test has a meaningful assertion (java:S2699)
-   - No hardcoded secrets (java:S2068)
-   - Appropriate assertion style (java:S5785 - AssertJ preferred)
-   - Exception tests use `assertThrows()` (java:S5778)
-   - No PowerMock or static mocking (java:S6073)
-   - Correct naming convention (java:S3577)
+   - Appropriate assertion style (java:S5785)
+   - `assertThatThrownBy()` is not used alone (java:S5958)
+   - Exception tests use one exception assertion (java:S5778)
+   - Correct naming and visibility conventions from the active DaVita rule set
 
 You may **never**:
 - Edit `src/main/`

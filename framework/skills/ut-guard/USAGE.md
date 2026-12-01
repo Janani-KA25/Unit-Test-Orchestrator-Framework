@@ -311,7 +311,7 @@ Event logged: GUARD_SNAPSHOT
 
 ### `--config FILE`
 
-(Future) Read configuration from JSON file. Default: `unit-test-agent/config.json`
+(Future) Read configuration from JSON file. Default: `.devin/templates/config.json`
 
 ```bash
 java UtGuard check --run ... --plan ... --config custom-config.json
