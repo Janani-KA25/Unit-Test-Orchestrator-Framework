@@ -31,7 +31,7 @@ reference: true
 
 ```bash
 # From repository root
-javac -d target/classes skills/ut-guard/UtGuard.java
+javac -d target/classes .devin/skills/ut-guard/UtGuard.java
 ```
 
 ### Run
@@ -374,7 +374,7 @@ Located at: `unit-test-agent/audit.log`
 
 | Issue | Root Cause | Solution |
 |-------|-----------|----------|
-| "Command not found" | UtGuard.java not compiled | Run `javac -d target/classes skills/ut-guard/UtGuard.java` |
+| "Command not found" | UtGuard.java not compiled | Run `javac -d target/classes .devin/skills/ut-guard/UtGuard.java` |
 | "File not found: pom.xml" | Running from wrong directory | Change to repository root |
 | "Plan hash mismatch" | Plan edited after approval | Re-approve plan |
 | "Case IDs missing: [TC-005]" | Test method not generated | Generate missing test method |

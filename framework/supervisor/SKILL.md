@@ -39,6 +39,21 @@ permissions:
 
 ---
 
+## Java Project Preflight (Mandatory)
+
+Before reading project state, creating `unit-test-agent/`, or starting any phase,
+confirm that the repository contains Java source code. Check for at least one
+`.java` file while excluding `.git/`, `.devin/`, `target/`, and `node_modules/`.
+
+If no Java source file is found, stop immediately and tell the user:
+
+> This workflow supports Java projects only. No Java source file was found in
+> this repository. The unit-test-agent workflow was not started.
+
+Do not create state, plans, reports, or test files for a non-Java repository.
+
+---
+
 ## Before You Start (Phase 0: Setup)
 
 **Step 1. Read all guardrails and rules.**
